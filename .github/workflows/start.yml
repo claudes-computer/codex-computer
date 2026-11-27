@@ -18,6 +18,10 @@ jobs:
         run: |
           for i in $(seq 1 30); do c=$(docker exec ccrd curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:6081/); [ "$c" = 200 ] && break; sleep 5; done
           echo "desktop page: $c"; [ "$c" = 200 ]
+      - name: The desktop session runs (not just the page)
+        run: |
+          for i in $(seq 1 24); do docker exec ccrd pgrep -x xfce4-session >/dev/null && break; sleep 5; done
+          docker exec ccrd pgrep -a xfce4-session
       - name: Second start repairs instead of starting again
         run: |
           CCRD_WORKSPACE=$RUNNER_TEMP/ws ./start.sh | tee out2.txt

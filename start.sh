@@ -2,7 +2,9 @@
 # Starts (or repairs) the desktop on a Codex cloud machine. Run it from the Codex agent's shell. The agent isn't
 # root there, but the machine has rootless Docker, and inside a container we are.
 #   ./start.sh     start or repair, then print the computer's Tailscale address, or the sign-in link the first time
-# The Tailscale identity and the desktop's home folder live under /workspace, so a restart is the same computer.
+# The Tailscale identity lives under /workspace, so restarting the container keeps the same computer. The desktop's
+# home folder is a Docker volume: a plain folder from this machine shows up owned by the wrong user in the container
+# (rootless Docker), and the desktop session can't start in it.
 if [ -z "$DOCKER_HOST" ] && [ -S /run/codex-docker/docker.sock ]; then export DOCKER_HOST=unix:///run/codex-docker/docker.sock; fi
 IMAGE=${CCRD_IMAGE:-ghcr.io/claudes-computer/claudes-computer}
 W=${CCRD_WORKSPACE:-/workspace}
@@ -22,11 +24,11 @@ if docker ps --format '{{.Names}}' | grep -qx ccrd; then
   docker exec ccrd /opt/ccrd/desktop-on.sh 2>&1 | tail -1
 else
   docker rm -f ccrd >/dev/null 2>&1
-  mkdir -p "$W/ccrd-state" "$W/ccrd-home"
+  mkdir -p "$W/ccrd-state"
   echo "Getting the desktop (the first time this downloads a few GB)..."
   docker pull -q "$IMAGE" >/dev/null || { echo "Couldn't download $IMAGE"; exit 1; }
   docker run -d --name ccrd --shm-size=2g \
-    -v "$W/ccrd-state:/state" -v "$W/ccrd-home:/home/desk" \
+    -v "$W/ccrd-state:/state" -v ccrd-home:/home/desk \
     ${CA:+-v "$CA:/usr/local/share/ca-certificates/sandbox-proxy.crt:ro"} \
     ${PROXY:+-e HTTPS_PROXY="$PROXY" -e https_proxy="$PROXY" -e NO_PROXY=localhost,127.0.0.1} \
     ${PROXY_IP:+-e CCRD_PROXY_IP="$PROXY_IP"} \
