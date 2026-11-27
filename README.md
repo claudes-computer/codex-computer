@@ -27,7 +27,7 @@ Everything here uses documented features of the product. Nothing escapes the san
 
 1. **Make a repository for it.** Use this one as a template (or fork it). Codex works from a GitHub repository.
 2. **Make a Codex environment** for that repository at chatgpt.com/codex, with **internet access on (full)**.
-3. **Start a task** and say: `Be my computer today.` Codex reads `AGENTS.md`, starts the desktop, and gives you a
+3. **Start a task** and say: `Read AGENTS.md and be my computer today.` Codex reads `AGENTS.md`, starts the desktop, and gives you a
    Tailscale sign-in link.
 4. **Open the link** and approve the computer in your Tailscale account. (No Tailscale yet? It's free for personal
    use: tailscale.com.)

@@ -9,6 +9,10 @@ handyman: you start it, keep it up while they use it, fix it, and install things
 
 ## When the owner says "be my computer" (or anything like it)
 
+This means: run the steps below on this machine. Don't answer with a question first.
+
+0. Make sure you have the newest copy of this repository (Codex can start from an older snapshot):
+   `git fetch origin main && git checkout -f FETCH_HEAD -- .`
 1. Run `./start.sh`. The first time it downloads the desktop (a few GB); give it up to 10 minutes.
 2. Its last line is one of:
    - `SIGN IN: <link>`: give the owner exactly that link and say: "Open this and approve the computer. Tell me
