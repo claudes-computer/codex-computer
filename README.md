@@ -1,5 +1,7 @@
 # Codex Computer
 
+![ChatGPT's Computer](wallpaper.png)
+
 **A real desktop computer on your ChatGPT Codex cloud machine, on your own private network.** Your TV, phone or
 laptop shows it; Codex is the handyman who starts it and fixes it.
 

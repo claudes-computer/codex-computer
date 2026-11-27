@@ -18,6 +18,9 @@ jobs:
         run: |
           for i in $(seq 1 30); do c=$(docker exec ccrd curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:6081/); [ "$c" = 200 ] && break; sleep 5; done
           echo "desktop page: $c"; [ "$c" = 200 ]
+      - name: The desktop shows this repo's wallpaper
+        run: |
+          [ "$(docker exec ccrd md5sum /opt/ccrd/wallpaper.png | cut -d' ' -f1)" = "$(md5sum wallpaper.png | cut -d' ' -f1)" ]
       - name: The desktop session runs (not just the page)
         run: |
           for i in $(seq 1 24); do docker exec ccrd pgrep -x xfce4-session >/dev/null && break; sleep 5; done
