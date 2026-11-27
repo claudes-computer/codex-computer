@@ -1,0 +1,22 @@
+# Runs start.sh on a fresh machine with Docker, as a Codex machine would, and checks it gets as far as the
+# Tailscale sign-in link (nobody signs in here).
+name: start.sh
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: First start
+        run: CCRD_WORKSPACE=$RUNNER_TEMP/ws ./start.sh | tee out.txt; grep -q '^SIGN IN: https://login.tailscale.com/' out.txt
+      - name: The desktop answers
+        run: |
+          for i in $(seq 1 30); do c=$(docker exec ccrd curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:6081/); [ "$c" = 200 ] && break; sleep 5; done
+          echo "desktop page: $c"; [ "$c" = 200 ]
+      - name: Second start repairs instead of starting again
+        run: CCRD_WORKSPACE=$RUNNER_TEMP/ws ./start.sh | tee out2.txt; grep -q 'Already running' out2.txt
+      - if: failure()
+        run: docker logs ccrd 2>&1 | tail -60
