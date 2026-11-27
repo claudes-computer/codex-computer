@@ -1,0 +1,12 @@
+#!/bin/bash
+# Gets the newest Claude's Computer and runs it with this folder's ccrd.conf. Paste what it prints as it is.
+#   ./up             start or repair (the first time: downloads the desktop), then the 8-line report
+#   ./up --update    newest desktop first (keeps the sign-in and the files)
+#   ./up report | doctor | stay | stop
+HERE=$(cd "$(dirname "$0")" && pwd); set -a; . "$HERE/ccrd.conf"; set +a
+R=${CCRD_KEEP:-$HOME}/claudes-computer; G="git -c safe.directory=* -C $R"
+if [ -d "$R/.git" ]; then $G fetch -q --depth 1 origin main && $G reset -q --hard FETCH_HEAD
+else git clone -q --depth 1 https://github.com/claudes-computer/claudes-computer "$R"; fi \
+  || { echo "FAILED: couldn't get github.com/claudes-computer/claudes-computer"; exit 1; }
+case "$1" in report|doctor|stay|stop) cmd=$1; shift;; *) cmd=up;; esac
+CCRD_CONF=/dev/null exec bash "$R/cloud/ccrd" $cmd "$@"

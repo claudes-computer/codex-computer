@@ -1,6 +1,6 @@
-# Runs start.sh on a fresh machine with Docker, as a Codex machine would, and checks it gets as far as the
+# Runs ./up on a fresh machine with Docker, as a Codex machine would, and checks it gets as far as the
 # Tailscale sign-in link (nobody signs in here).
-name: start.sh
+name: up
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: First start
         run: |
-          CCRD_WORKSPACE=$RUNNER_TEMP/ws ./start.sh | tee out.txt
+          CCRD_KEEP=$RUNNER_TEMP/ws ./up | tee out.txt
           grep -q '^SIGN IN: https://login.tailscale.com/' out.txt
       - name: The desktop answers
         run: |
@@ -22,10 +22,13 @@ jobs:
         run: |
           for i in $(seq 1 24); do docker exec ccrd pgrep -x xfce4-session >/dev/null && break; sleep 5; done
           docker exec ccrd pgrep -a xfce4-session
-      - name: Second start repairs instead of starting again
+      - name: Second start repairs instead of starting again, and the report is 8 lines
         run: |
-          CCRD_WORKSPACE=$RUNNER_TEMP/ws ./start.sh | tee out2.txt
-          grep -q 'Already running' out2.txt
+          id=$(docker inspect -f '{{.Id}}' ccrd)
+          CCRD_KEEP=$RUNNER_TEMP/ws ./up | tee out2.txt
+          [ "$(docker inspect -f '{{.Id}}' ccrd)" = "$id" ]
+          CCRD_KEEP=$RUNNER_TEMP/ws ./up report | tee rep.txt; [ "$(wc -l < rep.txt)" = 8 ]
+          CCRD_KEEP=$RUNNER_TEMP/ws ./up doctor
       - if: failure()
         run: |
           docker logs ccrd 2>&1 | tail -60

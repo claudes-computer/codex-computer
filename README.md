@@ -49,7 +49,7 @@ environment as the secret `CCRD_TS_AUTHKEY`.
 on another device on that tailnet. Over the WebSocket path we measured about 4 to 5 Mbit/s, which is enough for the
 desktop stream at its default quality, with little to spare.
 
-**Tested on every push** (the `start.sh` workflow): `start.sh` on a fresh machine with Docker downloads the image,
+**Tested on every push** (the `up` workflow): `./up` on a fresh machine with Docker downloads the image,
 starts the desktop and reaches the Tailscale sign-in link. **Not tested yet:** the same through a Codex machine's
 proxy from this script. The first working Codex desktop was built by hand with the same pieces.
 
@@ -61,8 +61,11 @@ proxy from this script. The first working Codex desktop was built by hand with t
 
 ## Files
 
-- `start.sh`: starts or repairs the desktop container and prints the sign-in link or the Tailscale address.
-- `stay.sh`: keeps the machine awake while the desktop is in use.
+- `ccrd.conf`: what's particular to Codex machines (the name, the kept folder, Docker, the turn-bound machine).
+  Everything else is Claude's Computer's `ccrd`, which probes the machine (`./up doctor`) and picks the rest.
+- `up`: gets the newest Claude's Computer and runs it: `./up` starts or repairs and prints an 8-line report;
+  `./up stay` keeps the machine awake while the desktop is in use; `./up doctor`, `./up report`, `./up stop`.
+- `start.sh`, `stay.sh`: the same as `./up` and `./up stay`, for older notes.
 - `AGENTS.md`: what Codex reads first, so it knows what the machine is for and what's true on it.
 
 MIT license.
